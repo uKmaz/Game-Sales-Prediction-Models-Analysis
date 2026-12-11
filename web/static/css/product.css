@@ -1,0 +1,117 @@
+/* ==========================================================================
+   Product page (uses the tokens from style.css)
+   ========================================================================== */
+body.product {
+  background:
+    radial-gradient(900px 420px at 15% -8%, color-mix(in srgb, var(--r-na) 18%, transparent), transparent 70%),
+    radial-gradient(700px 380px at 92% 0%, color-mix(in srgb, var(--r-jp) 12%, transparent), transparent 70%),
+    var(--page);
+  background-repeat: no-repeat;
+  min-height: 100vh;
+}
+.product .topbar { background: transparent; border-bottom-color: transparent; backdrop-filter: none; position: static; }
+.nav-link {
+  margin-left: auto; color: var(--text-2); text-decoration: none; font-size: 14px; font-weight: 600;
+  padding: 8px 12px; border-radius: 9px;
+}
+.nav-link:hover { color: var(--text); background: var(--surface-3); }
+
+.p-main { max-width: 1240px; margin: 0 auto; padding: 24px 28px 60px; }
+.p-hero { text-align: center; max-width: 760px; margin: 28px auto 30px; }
+.p-hero h1 { font-size: clamp(32px, 4.4vw, 54px); margin-bottom: 12px; }
+.p-hero .lead { margin: 0 auto; }
+
+/* ---------------------------------------------------------------- form */
+.p-form {
+  display: grid; grid-template-columns: 130px 1.2fr 1fr 1.4fr auto; gap: 14px; align-items: end;
+  padding: 20px; border-radius: 18px;
+}
+.p-field { display: grid; gap: 6px; min-width: 0; }
+.p-field > span { font-size: 12.5px; font-weight: 650; color: var(--text-2); letter-spacing: .02em; }
+.p-field input, .p-field select { height: 46px; font-size: 15px; padding: 0 12px; }
+.p-submit { height: 46px; padding: 0 24px; font-size: 15px; display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+.p-form-foot { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; }
+.p-form-foot .hint { margin: 0; }
+.examples { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.chip {
+  font: inherit; font-size: 12.5px; font-weight: 600; color: var(--text-2); cursor: pointer;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px;
+}
+.chip:hover { color: var(--text); border-color: var(--accent); }
+.spinner {
+  width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff;
+  display: none; animation: spin .7s linear infinite;
+}
+.p-submit.loading .spinner { display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------------------------------------------------------------- results */
+.p-results { margin-top: 22px; animation: rise .45s ease; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.p-grid { display: grid; grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.6fr); gap: 20px; align-items: stretch; }
+.p-grid > .card { margin-bottom: 0; }
+.p-label { font-size: 12.5px; font-weight: 650; color: var(--text-2); text-transform: uppercase; letter-spacing: .08em; }
+.p-big { font-size: clamp(48px, 5.4vw, 68px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.05; margin-top: 8px; }
+.p-big small { font-size: .42em; font-weight: 600; color: var(--text-2); letter-spacing: -0.01em; margin-left: 6px; }
+.p-copies { font-size: 14px; color: var(--text-2); margin-top: 2px; }
+.p-by {
+  margin-top: 14px; font-size: 13.5px; color: var(--text-2); padding: 10px 12px;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+}
+.p-by b { color: var(--text); }
+
+/* tall segmented bar (one whole, split into regions) */
+.segbar { display: flex; gap: 2px; height: 28px; margin-top: 10px; }
+.segbar .part {
+  height: 100%; border-radius: 4px; min-width: 0; display: flex; align-items: center; padding-left: 8px;
+  font-size: 12px; font-weight: 700; color: #fff; overflow: hidden; white-space: nowrap;
+  transition: flex-grow .5s ease;
+}
+:root[data-theme="light"] .segbar .part.other { color: #0b0b0b; } /* near-black ink on yellow */
+.seg-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin-top: 12px; }
+.seg-legend .it { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); }
+.seg-legend .it b { margin-left: auto; color: var(--text); font-variant-numeric: tabular-nums; }
+.p-meta { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 6px; }
+.p-meta .tagx {
+  font-size: 12px; font-weight: 600; color: var(--text-2); background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px;
+}
+.p-range { font-size: 12.5px; color: var(--text-2); text-align: right; white-space: nowrap; }
+.p-range b { color: var(--text); }
+.p-foot { margin-top: 10px; }
+
+/* model bar chart */
+.chart .rank-badge { fill: var(--surface-3); }
+.chart .rank-badge.first { fill: var(--accent); }
+.chart .rank-text { fill: var(--text-2); font-size: 12px; font-weight: 700; }
+.chart .rank-text.first { fill: #fff; }
+.chart .sub { fill: var(--text-3); font-size: 11.5px; }
+.chart .bar-grow { transform-box: fill-box; transform-origin: left center; animation: grow .7s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ---------------------------------------------------------------- how it works */
+.p-how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 36px; }
+.how-step { display: flex; gap: 12px; font-size: 14px; padding: 4px; }
+.how-n {
+  flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 13px; font-weight: 700; background: var(--accent-soft); color: var(--accent);
+}
+
+@media (max-width: 1000px) {
+  .p-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .p-field.wide { grid-column: 1 / -1; }
+  .p-submit { grid-column: 1 / -1; justify-content: center; }
+  .p-grid { grid-template-columns: 1fr; }
+  .p-how { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .p-main { padding: 12px 14px 40px; }
+  .p-hero { margin: 8px auto 20px; }
+  .p-form { padding: 16px; }
+  .p-form-foot { flex-direction: column; align-items: flex-start; }
+  .card-head { flex-direction: column; }
+  .p-range { text-align: left; }
+  .seg-legend { grid-template-columns: 1fr; }
+  .brand-sub { display: none; }
+}

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Video Game Sales Predictor · CME4403</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='16' width='6' height='13' rx='2' fill='%23338ced'/><rect x='13' y='9' width='6' height='20' rx='2' fill='%23e76624'/><rect x='23' y='3' width='6' height='26' rx='2' fill='%2300a888'/></svg>">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script>
+    // apply the saved theme before the first paint
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "dark";
+  </script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect x="3" y="16" width="6" height="13" rx="2" class="r-na"/>
+      <rect x="13" y="9" width="6" height="20" rx="2" class="r-eu"/>
+      <rect x="23" y="3" width="6" height="26" rx="2" class="r-jp"/>
+    </svg>
+    <div>
+      <div class="brand-title">Video Game Sales Predictor</div>
+      <div class="brand-sub">CME4403 · Machine Learning Project</div>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-view="overview" role="tab"><span class="kbd">1</span>Overview</button>
+    <button class="tab" data-view="predict" role="tab"><span class="kbd">2</span>Predict</button>
+    <button class="tab" data-view="lr" role="tab"><span class="kbd">3</span>Multivariate vs Per-region</button>
+    <button class="tab" data-view="models" role="tab"><span class="kbd">4</span>Models</button>
+    <button class="tab" data-view="batch" role="tab"><span class="kbd">5</span>Batch test</button>
+    <button class="tab" data-view="charts" role="tab"><span class="kbd">6</span>Charts</button>
+  </nav>
+  <a class="btn small" href="/product" title="Open the product page">Product ↗</a>
+  <button class="icon-btn" id="themeToggle" title="Toggle light / dark theme" aria-label="Toggle theme">
+    <svg viewBox="0 0 24 24" class="i-sun"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+    <svg viewBox="0 0 24 24" class="i-moon"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
+  </button>
+</header>
+
+<main>
+  <!-- ============================== OVERVIEW ============================== -->
+  <section class="view active" id="view-overview">
+    <div class="hero">
+      <div class="hero-text">
+        <div class="eyebrow">Regression · 16,598 games · 6 models</div>
+        <h1>How many copies will a game sell?</h1>
+        <p class="lead">Give the release <b>year</b>, <b>platform</b>, <b>genre</b> and <b>publisher</b>.
+          Every model predicts the sales in <b>North America, Europe, Japan</b> and <b>Other</b> regions.
+          The <b>Global</b> prediction is the sum of the four.</p>
+        <div class="hero-actions">
+          <button class="btn primary" data-goto="predict">Open the predictor</button>
+          <button class="btn" id="heroRandom">Try a random test-set game</button>
+        </div>
+      </div>
+      <div class="stat-grid" id="statGrid"></div>
+    </div>
+
+    <h2 class="section-title">The pipeline</h2>
+    <div class="pipeline">
+      <div class="pipe-step">
+        <div class="pipe-num">1</div>
+        <div class="pipe-title">Input</div>
+        <div class="pipe-body">Year · Platform · Genre · Publisher</div>
+      </div>
+      <div class="pipe-arrow"></div>
+      <div class="pipe-step">
+        <div class="pipe-num">2</div>
+        <div class="pipe-title">Features</div>
+        <div class="pipe-body"><code>Year</code> + one-hot Platform, Genre and top-15 Publisher → <b>60 features</b></div>
+      </div>
+      <div class="pipe-arrow"></div>
+      <div class="pipe-step">
+        <div class="pipe-num">3</div>
+        <div class="pipe-title">Models</div>
+        <div class="pipe-body">LR (multi / per-region) · Decision Tree · Random Forest · MLP ×2</div>
+      </div>
+      <div class="pipe-arrow"></div>
+      <div class="pipe-step">
+        <div class="pipe-num">4</div>
+        <div class="pipe-title">Inverse transform</div>
+        <div class="pipe-body">Outputs are in log space → <span class="math">ŷ = e<sup>ŷ<sub>log</sub></sup> − 1</span></div>
+      </div>
+      <div class="pipe-arrow"></div>
+      <div class="pipe-step accent">
+        <div class="pipe-num">5</div>
+        <div class="pipe-title">Global</div>
+        <div class="pipe-body"><span class="math">NA + EU + JP + Other</span></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Why log space?</h3>
+        <p>Sales are extremely right-skewed: the median game sells 0.17 M copies, but Wii Sports sold 82.7 M.
+          The models are trained on <span class="math">ỹ = log(1 + y)</span>, which compresses this range.
+          <span class="math">log1p(0) = 0</span>, so games with zero sales in a region are still valid.</p>
+        <div class="formula-block">
+          <div><span class="muted">training target</span><span class="math">ỹ<sub>r</sub> = ln(1 + y<sub>r</sub>)</span></div>
+          <div><span class="muted">back to millions</span><span class="math">ŷ<sub>r</sub> = e<sup>ŷ<sub>log,r</sub></sup> − 1 &nbsp;(≥ 0)</span></div>
+          <div><span class="muted">global sales</span><span class="math">Ĝ = ŷ<sub>NA</sub> + ŷ<sub>EU</sub> + ŷ<sub>JP</sub> + ŷ<sub>Other</sub></span></div>
+          <div><span class="muted">MLP inputs only</span><span class="math">x′ = (x − μ) / σ</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Best model per metric <span class="muted small">(test set, <span class="n-test"></span> games)</span></h3>
+        <div id="overviewBest"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== PREDICT ============================== -->
+  <section class="view" id="view-predict">
+    <div class="predict-layout">
+      <aside class="card input-card">
+        <h3>Load a real game</h3>
+        <div class="search">
+          <input type="search" id="gameSearch" placeholder="Search a game, e.g. Mario Kart" autocomplete="off">
+          <div class="search-results" id="searchResults"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn small" id="randomTest" title="A game the models never saw during training">Random test game</button>
+          <button class="btn small ghost" id="randomTrain" title="A game the models were trained on">Random train game</button>
+        </div>
+
+        <div class="game-card hidden" id="gameCard"></div>
+
+        <h3 class="mt">Or enter your own input</h3>
+        <label class="field">
+          <span>Year <b id="yearValue"></b></span>
+          <div class="year-row">
+            <input type="range" id="yearRange">
+            <input type="number" id="yearInput" class="num">
+          </div>
+        </label>
+        <label class="field"><span>Platform</span><select id="platform"></select></label>
+        <label class="field"><span>Genre</span><select id="genre"></select></label>
+        <label class="field">
+          <span>Publisher</span>
+          <input id="publisher" list="publisherList" placeholder="Any publisher (not in top 15 → Other)">
+          <datalist id="publisherList"></datalist>
+          <small class="hint" id="publisherHint"></small>
+        </label>
+        <p class="hint">Results update as you change the inputs.</p>
+      </aside>
+
+      <div class="results">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Predicted sales by model</h3>
+              <div class="muted small" id="resultSubtitle">Millions of copies · the bar length is the Global sales (sum of the 4 regions)</div>
+            </div>
+            <div class="legend" id="regionLegend"></div>
+          </div>
+          <div id="headline" class="headline"></div>
+          <div id="stackChart" class="chart"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Numbers</h3>
+            <div class="muted small">Click a row to see its calculation step by step</div>
+          </div>
+          <div class="table-wrap"><table class="data" id="predTable"></table></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>From model output to millions of copies</h3>
+            <div class="pills" id="formulaPills"></div>
+          </div>
+          <div id="formulaPanel"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== LR COMPARISON ============================== -->
+  <section class="view" id="view-lr">
+    <div class="grid-2 top-align">
+      <div class="card">
+        <div class="eyebrow">Linear Regression</div>
+        <h2>One multivariate model vs four separate models</h2>
+        <p><b>Multivariate:</b> one <code>LinearRegression</code> predicts <span class="math">[NA, EU, JP, Other]</span> together.<br>
+          <b>Per-region:</b> four <code>LinearRegression</code> models, each trained on one region. Their outputs are summed into Global.</p>
+        <p>For least squares the solution is <span class="math">B = (XᵀX)⁻¹ XᵀY</span>.
+          <b>Column <i>j</i> of B depends only on column <i>j</i> of Y</b>, so solving all targets together is the same as solving them one at a time.
+          The two models therefore produce the <b>same coefficients and the same predictions</b>. The tiles on the right confirm this on the test set.</p>
+        <p class="muted">To check whether summing the regions is a good idea at all, we also trained a reference model that predicts
+          <span class="math">log(1 + Global)</span> directly. Its log-space MSE / R² are measured on a different target (one Global value
+          instead of 4 regions), so it is compared on the Global columns only.</p>
+      </div>
+      <div class="stat-grid three" id="lrTiles"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>Test-set metrics</h3>
+        <div class="muted small">Global = sum of the regional predictions (except the reference model)</div>
+      </div>
+      <div class="table-wrap"><table class="data" id="lrTable"></table></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h3>Live comparison for the current input</h3>
+          <div class="muted small" id="lrLiveInput"></div>
+        </div>
+        <button class="btn small" data-goto="predict">Change input</button>
+      </div>
+      <div class="table-wrap"><table class="data" id="lrLiveTable"></table></div>
+    </div>
+
+    <div class="card">
+      <h3>Notebook chart</h3>
+      <img class="chart-img" src="/static/plots/lr_multivariate_vs_single.png" alt="Multivariate vs per-region linear regression">
+    </div>
+  </section>
+
+  <!-- ============================== MODELS ============================== -->
+  <section class="view" id="view-models">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h3>Leaderboard <span class="muted small">(test set, <span class="n-test"></span> games)</span></h3>
+          <div class="muted small">Click a column to sort · <span class="best-dot"></span> best value in each column</div>
+        </div>
+      </div>
+      <div class="table-wrap"><table class="data sortable" id="leaderboard"></table></div>
+    </div>
+
+    <div class="grid-2 top-align">
+      <div class="card">
+        <div class="card-head">
+          <h3 id="metricChartTitle">Metric</h3>
+          <div class="pills" id="metricPills"></div>
+        </div>
+        <div id="metricChart" class="chart"></div>
+      </div>
+      <div class="card">
+        <h3>The models</h3>
+        <div id="modelCards" class="model-cards"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h3>Neural network grid search</h3>
+          <div class="muted small" id="gridSubtitle"></div>
+        </div>
+      </div>
+      <div id="gridChart" class="chart"></div>
+    </div>
+  </section>
+
+  <!-- ============================== BATCH ============================== -->
+  <section class="view" id="view-batch">
+    <div class="card">
+      <div class="card-head wrap">
+        <div>
+          <h3>Batch test: many games at once</h3>
+          <div class="muted small">Sample random games, run every model and compare with the real Global sales</div>
+        </div>
+        <div class="controls">
+          <label>Games
+            <select id="batchN">
+              <option>10</option><option selected>25</option><option>50</option><option>100</option><option>250</option>
+            </select>
+          </label>
+          <label>From
+            <select id="batchSplit">
+              <option value="test" selected>Test set (unseen)</option>
+              <option value="train">Train set (seen)</option>
+              <option value="all">All games</option>
+            </select>
+          </label>
+          <button class="btn primary" id="batchRun">Run batch</button>
+        </div>
+      </div>
+      <div class="grid-2 top-align" id="batchSummaryWrap">
+        <div>
+          <h4>Mean absolute error of Global sales (millions) <span class="muted small">lower is better</span></h4>
+          <div id="batchChart" class="chart"></div>
+        </div>
+        <div>
+          <h4>Closest to the real value <span class="muted small">number of games each model won</span></h4>
+          <div id="batchWins" class="chart"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h3>Games</h3>
+        <div class="muted small">Global sales in millions · <span class="win-swatch"></span> closest model in the row · click a row to open it in the predictor</div>
+      </div>
+      <div class="table-wrap tall"><table class="data" id="batchTable"></table></div>
+    </div>
+  </section>
+
+  <!-- ============================== CHARTS ============================== -->
+  <section class="view" id="view-charts">
+    <div class="card-head page-head">
+      <div>
+        <h2>Charts from the notebook</h2>
+        <div class="muted">Press a button to open a chart · ← → to move between charts · Esc to close</div>
+      </div>
+      <button class="btn" id="openAllCharts">Start slideshow</button>
+    </div>
+    <div id="chartSections"></div>
+  </section>
+</main>
+
+<!-- chart viewer -->
+<div class="viewer hidden" id="viewer" role="dialog" aria-modal="true">
+  <div class="viewer-inner">
+    <div class="viewer-head">
+      <div>
+        <div class="eyebrow" id="viewerSection"></div>
+        <h3 id="viewerTitle"></h3>
+      </div>
+      <div class="viewer-actions">
+        <span class="muted small" id="viewerCount"></span>
+        <button class="icon-btn" id="viewerPrev" aria-label="Previous">‹</button>
+        <button class="icon-btn" id="viewerNext" aria-label="Next">›</button>
+        <button class="icon-btn" id="viewerClose" aria-label="Close">✕</button>
+      </div>
+    </div>
+    <div class="viewer-img"><img id="viewerImg" alt=""></div>
+  </div>
+</div>
+
+<div class="tooltip hidden" id="tooltip"></div>
+<div class="toast hidden" id="toast"></div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

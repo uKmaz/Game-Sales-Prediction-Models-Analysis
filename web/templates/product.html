@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Game Sales Forecaster</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='16' width='6' height='13' rx='2' fill='%23338ced'/><rect x='13' y='9' width='6' height='20' rx='2' fill='%23e76624'/><rect x='23' y='3' width='6' height='26' rx='2' fill='%2300a888'/></svg>">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/product.css') }}">
+  <script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "dark";</script>
+</head>
+<body class="product">
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect x="3" y="16" width="6" height="13" rx="2" class="r-na"/>
+      <rect x="13" y="9" width="6" height="20" rx="2" class="r-eu"/>
+      <rect x="23" y="3" width="6" height="26" rx="2" class="r-jp"/>
+    </svg>
+    <div>
+      <div class="brand-title">Game Sales Forecaster</div>
+      <div class="brand-sub">Powered by 6 machine-learning models</div>
+    </div>
+  </div>
+  <a class="nav-link" href="/" title="Open the analysis dashboard used in the presentation">Analysis dashboard ↗</a>
+  <button class="icon-btn" id="themeToggle" title="Toggle light / dark theme" aria-label="Toggle theme">
+    <svg viewBox="0 0 24 24" class="i-sun"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+    <svg viewBox="0 0 24 24" class="i-moon"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
+  </button>
+</header>
+
+<main class="p-main">
+  <section class="p-hero">
+    <div class="eyebrow">Sales forecast</div>
+    <h1>How many copies will your game sell?</h1>
+    <p class="lead">Enter four facts about the game. Six models trained on 16,598 real releases forecast its sales
+      in <b>North America</b>, <b>Europe</b>, <b>Japan</b> and <b>other regions</b>, and add them up into a worldwide total.</p>
+  </section>
+
+  <form class="p-form card" id="form" autocomplete="off">
+    <label class="p-field">
+      <span>Release year</span>
+      <input type="number" id="year" required>
+    </label>
+    <label class="p-field">
+      <span>Platform</span>
+      <select id="platform" required></select>
+    </label>
+    <label class="p-field">
+      <span>Genre</span>
+      <select id="genre" required></select>
+    </label>
+    <label class="p-field wide">
+      <span>Publisher</span>
+      <input id="publisher" list="publisherList" placeholder="e.g. Nintendo, Ubisoft…">
+      <datalist id="publisherList"></datalist>
+    </label>
+    <button class="btn primary p-submit" type="submit" id="submit">
+      <span class="lbl">Forecast sales</span><span class="spinner" aria-hidden="true"></span>
+    </button>
+    <div class="p-form-foot">
+      <span class="hint" id="publisherHint"></span>
+      <span class="examples"><span class="muted small">Try:</span> <span id="examples"></span></span>
+    </div>
+  </form>
+
+  <section class="p-results hidden" id="results" aria-live="polite">
+    <div class="p-grid">
+      <div class="card p-forecast">
+        <div class="p-label">Worldwide forecast</div>
+        <div class="p-big" id="bigValue"></div>
+        <div class="p-copies" id="bigCopies"></div>
+        <div class="p-by" id="bigBy"></div>
+
+        <div class="p-label mt">By region</div>
+        <div class="segbar" id="segbar" role="img"></div>
+        <div class="seg-legend" id="segLegend"></div>
+
+        <div class="p-meta" id="inputSummary"></div>
+      </div>
+
+      <div class="card p-models">
+        <div class="card-head">
+          <div>
+            <h3>Every model's forecast</h3>
+            <div class="muted small">Worldwide copies sold · ranked from our most accurate model to the least accurate · hover a bar for the regions</div>
+          </div>
+          <div class="p-range" id="rangeNote"></div>
+        </div>
+        <div id="modelChart" class="chart"></div>
+        <div class="p-foot muted small" id="footNote"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="p-how">
+    <div class="how-step"><div class="how-n">1</div><div><b>Your input</b><br><span class="muted">Year, platform, genre and publisher become 60 numeric features (one-hot encoding).</span></div></div>
+    <div class="how-step"><div class="how-n">2</div><div><b>Six models</b><br><span class="muted">Linear Regression, Decision Tree, Random Forest and two neural networks each predict the four regions.</span></div></div>
+    <div class="how-step"><div class="how-n">3</div><div><b>Back to copies</b><br><span class="muted">Models work on a log scale; each output is converted with <span class="math">e<sup>ŷ</sup> − 1</span> and the regions are summed.</span></div></div>
+  </section>
+</main>
+
+<div class="tooltip hidden" id="tooltip"></div>
+<div class="toast hidden" id="toast"></div>
+<script src="{{ url_for('static', filename='js/product.js') }}"></script>
+</body>
+</html>

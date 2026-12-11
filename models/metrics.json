@@ -1,0 +1,442 @@
+{
+  "models": {
+    "lr_multi": {
+      "label": "Linear Regression (multivariate)",
+      "mse_log": 0.034891716167743246,
+      "r2_log": 0.20609897533042604,
+      "region_r2_log": {
+        "NA": 0.20631796774260847,
+        "EU": 0.1382016987053445,
+        "JP": 0.3610230328948375,
+        "Other": 0.11885320197895377
+      },
+      "region_mae": {
+        "NA": 0.25568290885645406,
+        "EU": 0.16522712736738926,
+        "JP": 0.07723410814626494,
+        "Other": 0.05300691818108158
+      },
+      "global_mae": 0.49947252514395546,
+      "global_rmse": 1.982790877105658,
+      "global_r2": 0.06424206891561113,
+      "global_r2_log": 0.21070426747748094
+    },
+    "lr_single": {
+      "label": "Linear Regression (per-region x4, summed)",
+      "mse_log": 0.03489171616774325,
+      "r2_log": 0.20609897533042632,
+      "region_r2_log": {
+        "NA": 0.20631796774260835,
+        "EU": 0.1382016987053445,
+        "JP": 0.3610230328948376,
+        "Other": 0.1188532019789541
+      },
+      "region_mae": {
+        "NA": 0.25568290885645395,
+        "EU": 0.16522712736738826,
+        "JP": 0.07723410814626609,
+        "Other": 0.0530069181810825
+      },
+      "global_mae": 0.499472525143956,
+      "global_rmse": 1.9827908771056577,
+      "global_r2": 0.06424206891561124,
+      "global_r2_log": 0.2107042674774804
+    },
+    "lr_global": {
+      "label": "Linear Regression (direct Global, reference)",
+      "mse_log": 0.13067876948965104,
+      "r2_log": 0.21671577126315567,
+      "region_r2_log": null,
+      "region_mae": null,
+      "global_mae": 0.48634866291073087,
+      "global_rmse": 1.9937649700760192,
+      "global_r2": 0.053855181749100756,
+      "global_r2_log": 0.2169632414825794
+    },
+    "dt": {
+      "label": "Decision Tree",
+      "mse_log": 0.047785289236887046,
+      "r2_log": -0.08962705521877143,
+      "region_r2_log": {
+        "NA": -0.0901151083023286,
+        "EU": -0.19458343289368707,
+        "JP": 0.1862610975695601,
+        "Other": -0.26007077724857686
+      },
+      "region_mae": {
+        "NA": 0.2922420137437014,
+        "EU": 0.18985407459504364,
+        "JP": 0.08078480251211091,
+        "Other": 0.060265409539856735
+      },
+      "global_mae": 0.5763683370421611,
+      "global_rmse": 2.1718770240375163,
+      "global_r2": -0.12274247934359761,
+      "global_r2_log": -0.08470896973295483
+    },
+    "rf": {
+      "label": "Random Forest",
+      "mse_log": 0.03854601489536572,
+      "r2_log": 0.11783350226876146,
+      "region_r2_log": {
+        "NA": 0.12328660389813084,
+        "EU": 0.040970388503784094,
+        "JP": 0.3286272674294385,
+        "Other": -0.021550250756260603
+      },
+      "region_mae": {
+        "NA": 0.2638149408797246,
+        "EU": 0.16880173770079016,
+        "JP": 0.07389176743480041,
+        "Other": 0.05453845772670842
+      },
+      "global_mae": 0.5167579264053282,
+      "global_rmse": 2.003582209288033,
+      "global_r2": 0.044514664313983654,
+      "global_r2_log": 0.11794865219105566
+    },
+    "nn_baseline": {
+      "label": "Neural Network (baseline MLP)",
+      "mse_log": 0.034369607258051035,
+      "r2_log": 0.21537746350069906,
+      "region_r2_log": {
+        "NA": 0.2150238274616203,
+        "EU": 0.1583838299614977,
+        "JP": 0.3752756107967352,
+        "Other": 0.1128265857829599
+      },
+      "region_mae": {
+        "NA": 0.26438080012392184,
+        "EU": 0.16446657134777692,
+        "JP": 0.08718875992687533,
+        "Other": 0.050186959184706136
+      },
+      "global_mae": 0.4989047646224569,
+      "global_rmse": 1.9453769330093587,
+      "global_r2": 0.09922314926770648,
+      "global_r2_log": 0.23409073006185888
+    },
+    "nn_tuned": {
+      "label": "Neural Network (tuned MLP)",
+      "mse_log": 0.0330708013142932,
+      "r2_log": 0.24681359000077638,
+      "region_r2_log": {
+        "NA": 0.24966833621878715,
+        "EU": 0.17863189982286864,
+        "JP": 0.3991795805799302,
+        "Other": 0.15977454338155594
+      },
+      "region_mae": {
+        "NA": 0.24329069293366382,
+        "EU": 0.15807770250889924,
+        "JP": 0.07170394348527116,
+        "Other": 0.04807037703053976
+      },
+      "global_mae": 0.47622210951592764,
+      "global_rmse": 1.9548131452350546,
+      "global_r2": 0.09046336994242588,
+      "global_r2_log": 0.2569952585766807
+    }
+  },
+  "main_models": [
+    "lr_multi",
+    "lr_single",
+    "dt",
+    "rf",
+    "nn_baseline",
+    "nn_tuned"
+  ],
+  "lr_comparison": {
+    "max_abs_diff_log": 7.105427357601002e-15,
+    "max_abs_diff_global": 1.1546319456101628e-14,
+    "max_abs_diff_coef": 1.6792123247455493e-15
+  },
+  "grid_search": [
+    {
+      "lr": 0.001,
+      "hidden_layers": [
+        128,
+        64
+      ],
+      "dropout": 0.1,
+      "weight_decay": 1e-05,
+      "val_r2": 0.2763
+    },
+    {
+      "lr": 0.001,
+      "hidden_layers": [
+        128,
+        64
+      ],
+      "dropout": 0.1,
+      "weight_decay": 0.0001,
+      "val_r2": 0.2763
+    },
+    {
+      "lr": 0.001,
+      "hidden_layers": [
+        128,
+        64
+      ],
+      "dropout": 0.3,
+      "weight_decay": 1e-05,
+      "val_r2": 0.2587
+    },
+    {
+      "lr": 0.001,
+      "hidden_layers": [
+        128,
+        64
+      ],
+      "dropout": 0.3,
+      "weight_decay": 0.0001,
+      "val_r2": 0.2788
+    },
+    {
+      "lr": 0.001,
+      "hidden_layers": [
+        256,
+        128
+      ],
+      "dropout": 0.1,
+      "weight_decay": 1e-05,
+      "val_r2": 0.271
+    },
+    {
+      "lr": 0.001,
+      "hidden_layers": [
+        256,
+        128
+      ],
+      "dropout": 0.1,
+      "weight_decay": 0.0001,
+      "val_r2": 0.2834
+    },
+    {
+      "lr": 0.001,
+      "hidden_layers": [
+        256,
+        128
+      ],
+      "dropout": 0.3,
+      "weight_decay": 1e-05,
+      "val_r2": 0.2649
+    },
+    {
+      "lr": 0.001,
+      "hidden_layers": [
+        256,
+        128
+      ],
+      "dropout": 0.3,
+      "weight_decay": 0.0001,
+      "val_r2": 0.2775
+    },
+    {
+      "lr": 0.005,
+      "hidden_layers": [
+        128,
+        64
+      ],
+      "dropout": 0.1,
+      "weight_decay": 1e-05,
+      "val_r2": 0.2004
+    },
+    {
+      "lr": 0.005,
+      "hidden_layers": [
+        128,
+        64
+      ],
+      "dropout": 0.1,
+      "weight_decay": 0.0001,
+      "val_r2": 0.2373
+    },
+    {
+      "lr": 0.005,
+      "hidden_layers": [
+        128,
+        64
+      ],
+      "dropout": 0.3,
+      "weight_decay": 1e-05,
+      "val_r2": 0.2177
+    },
+    {
+      "lr": 0.005,
+      "hidden_layers": [
+        128,
+        64
+      ],
+      "dropout": 0.3,
+      "weight_decay": 0.0001,
+      "val_r2": 0.1599
+    },
+    {
+      "lr": 0.005,
+      "hidden_layers": [
+        256,
+        128
+      ],
+      "dropout": 0.1,
+      "weight_decay": 1e-05,
+      "val_r2": 0.2302
+    },
+    {
+      "lr": 0.005,
+      "hidden_layers": [
+        256,
+        128
+      ],
+      "dropout": 0.1,
+      "weight_decay": 0.0001,
+      "val_r2": 0.2161
+    },
+    {
+      "lr": 0.005,
+      "hidden_layers": [
+        256,
+        128
+      ],
+      "dropout": 0.3,
+      "weight_decay": 1e-05,
+      "val_r2": 0.1432
+    },
+    {
+      "lr": 0.005,
+      "hidden_layers": [
+        256,
+        128
+      ],
+      "dropout": 0.3,
+      "weight_decay": 0.0001,
+      "val_r2": 0.1709
+    }
+  ],
+  "grid_search_source": "earlier full run (Google Colab)",
+  "best_params": {
+    "lr": 0.001,
+    "hidden_layers": [
+      256,
+      128
+    ],
+    "dropout": 0.1,
+    "weight_decay": 0.0001
+  },
+  "dataset": {
+    "n_games": 16598,
+    "n_train": 13278,
+    "n_test": 3320,
+    "n_features": 60,
+    "n_platforms": 31,
+    "n_genres": 12,
+    "n_publishers": 578
+  },
+  "charts": [
+    {
+      "name": "sales_distribution",
+      "title": "Global sales distribution: raw vs log1p (+ Q-Q plot)",
+      "section": "Visualization"
+    },
+    {
+      "name": "correlation_heatmap",
+      "title": "Correlation matrix of numeric features",
+      "section": "Visualization"
+    },
+    {
+      "name": "pairplot",
+      "title": "Pairplot of Year and sales (random sample, n=1000)",
+      "section": "Visualization"
+    },
+    {
+      "name": "year_histogram",
+      "title": "Release year histogram",
+      "section": "Visualization"
+    },
+    {
+      "name": "categorical_counts",
+      "title": "Number of games by Platform, Genre and top 10 Publishers",
+      "section": "Visualization"
+    },
+    {
+      "name": "top10_regional_sales",
+      "title": "Regional sales of the top 10 best-selling games",
+      "section": "Visualization"
+    },
+    {
+      "name": "regional_boxplots",
+      "title": "Regional sales box plots (zoomed / symlog)",
+      "section": "Visualization"
+    },
+    {
+      "name": "genre_boxplot",
+      "title": "Global sales by genre (log scale)",
+      "section": "Visualization"
+    },
+    {
+      "name": "platform_total_sales",
+      "title": "Total global sales by platform",
+      "section": "Visualization"
+    },
+    {
+      "name": "sales_by_year",
+      "title": "Total sales by year and region",
+      "section": "Visualization"
+    },
+    {
+      "name": "genre_region_share",
+      "title": "Regional share of sales by genre",
+      "section": "Visualization"
+    },
+    {
+      "name": "outliers_raw_vs_log",
+      "title": "Sales box plots before vs after log1p",
+      "section": "Transformation"
+    },
+    {
+      "name": "year_binning",
+      "title": "Year binning: equal width vs equal frequency",
+      "section": "Transformation"
+    },
+    {
+      "name": "sales_level",
+      "title": "Custom binning of global sales (Sales_Level)",
+      "section": "Transformation"
+    },
+    {
+      "name": "class_balancing",
+      "title": "Under / over sampling of Genre and Sales_Level",
+      "section": "Transformation"
+    },
+    {
+      "name": "lr_multivariate_vs_single",
+      "title": "Linear Regression: multivariate vs per-region vs direct Global",
+      "section": "Models"
+    },
+    {
+      "name": "nn_training_loss",
+      "title": "Neural network (baseline): training loss curve",
+      "section": "Models"
+    },
+    {
+      "name": "nn_grid_search",
+      "title": "Neural network grid search: validation R\u00b2 per combination",
+      "section": "Models"
+    },
+    {
+      "name": "model_comparison",
+      "title": "Model comparison: R\u00b2 (log space) and Global MAE",
+      "section": "Model comparison"
+    },
+    {
+      "name": "region_r2_heatmap",
+      "title": "Test R\u00b2 per region and model (heatmap)",
+      "section": "Model comparison"
+    },
+    {
+      "name": "predicted_vs_actual",
+      "title": "Predicted vs actual Global sales (test set, every model)",
+      "section": "Model comparison"
+    }
+  ]
+}
