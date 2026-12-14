@@ -1,4 +1,12 @@
-"""Loads every saved model and turns (Year, Platform, Genre, Publisher) into sales predictions.
+"""Loads every model and turns (Year, Platform, Genre, Publisher) into sales predictions.
+
+Vercel version: numpy only (no scikit-learn / PyTorch, which do not fit in a serverless
+function). The models are read from web/bundle/models.npz, written by
+tools/export_vercel_bundle.py from the original trained models, and evaluated with the
+same formulas:
+    Linear Regression   y = X @ W.T + b
+    Decision Tree / RF  walk each tree (x[feature] <= threshold -> left), RF = mean of trees
+    MLP                 standardise, then [Linear -> ReLU] x n -> Linear
 
 The models were trained on log1p(sales). Every prediction is transformed back with
     sales = e^y - 1   (clipped at 0)
@@ -7,15 +15,10 @@ and Global sales = NA + EU + JP + Other.
 import json
 from pathlib import Path
 
-import joblib
 import numpy as np
 import pandas as pd
-import torch
-import torch.nn as nn
 
-ROOT = Path(__file__).resolve().parent.parent
-MODELS_DIR = ROOT / "models"
-DATA_DIR = ROOT / "data"
+BUNDLE_DIR = Path(__file__).resolve().parent / "bundle"
 
 # Display order + short descriptions of the models shown in the app
 MODEL_INFO = {
@@ -42,21 +45,8 @@ REFERENCE_INFO = {"label": "Linear Regression · direct Global (reference)", "sh
                   "desc": "Single-output LinearRegression trained on log1p(Global_Sales) directly; "
                           "shown only to compare against the sum of the regions."}
 
-
-class SalesMLP(nn.Module):
-    """Same architecture as in the notebook: [Linear -> ReLU -> Dropout] x n -> Linear."""
-
-    def __init__(self, input_dim, hidden_layers, output_dim, dropout_p):
-        super().__init__()
-        layers, prev_dim = [], input_dim
-        for h_dim in hidden_layers:
-            layers += [nn.Linear(prev_dim, h_dim), nn.ReLU(), nn.Dropout(dropout_p)]
-            prev_dim = h_dim
-        layers.append(nn.Linear(prev_dim, output_dim))
-        self.model = nn.Sequential(*layers)
-
-    def forward(self, x):
-        return self.model(x)
+TREE_KEYS = ("dt", "dt_tuned", "rf", "rf_tuned")
+NN_KEYS = ("nn_baseline", "nn_tuned")
 
 
 def to_sales(y_log):
@@ -64,28 +54,66 @@ def to_sales(y_log):
     return np.clip(np.expm1(y_log), 0, None)
 
 
+class Forest:
+    """A decision tree or random forest stored as flat node arrays (all trees concatenated)."""
+
+    def __init__(self, z, key):
+        self.left = z[f"{key}_left"].astype(np.int64)
+        self.right = z[f"{key}_right"].astype(np.int64)
+        self.feature = z[f"{key}_feature"].astype(np.int64)
+        self.threshold = z[f"{key}_threshold"]
+        self.value = z[f"{key}_value"]
+        self.roots = z[f"{key}_roots"].astype(np.int64)
+
+    def predict(self, X):
+        # like scikit-learn: features as float32, compared with the float64 thresholds
+        X = np.asarray(X, dtype=np.float32)
+        node = np.tile(self.roots, (X.shape[0], 1))                 # (samples, trees)
+        rows = np.arange(X.shape[0])[:, None]
+        while True:
+            inner = self.left[node] != -1
+            if not inner.any():
+                break
+            go_left = X[rows, self.feature[node]] <= self.threshold[node]
+            node = np.where(inner, np.where(go_left, self.left[node], self.right[node]), node)
+        return self.value[node].mean(axis=1)                        # average over the trees
+
+
+class MLP:
+    """[Linear -> ReLU] x n -> Linear, in float32 like the PyTorch model (dropout is off at inference)."""
+
+    def __init__(self, z, key, n_layers):
+        self.layers = [(z[f"{key}_W{i}"], z[f"{key}_b{i}"]) for i in range(n_layers)]
+
+    def predict(self, X_scaled):
+        h = np.asarray(X_scaled, dtype=np.float32)
+        for i, (W, b) in enumerate(self.layers):
+            h = h @ W.T + b
+            if i < len(self.layers) - 1:
+                h = np.maximum(h, 0)
+        return h
+
+
 class Predictor:
     def __init__(self):
-        missing = [f for f in ("preprocess.joblib", "metrics.json") if not (MODELS_DIR / f).exists()]
+        missing = [f for f in ("models.npz", "preprocess.json", "metrics.json", "nn_config.json",
+                               "vgsales_processed.csv") if not (BUNDLE_DIR / f).exists()]
         if missing:
             raise FileNotFoundError(
-                f"Model files not found in {MODELS_DIR}: {missing}. "
-                "Run the notebook first (section 12 saves the models).")
+                f"Model bundle not found in {BUNDLE_DIR}: {missing}. Run tools/export_vercel_bundle.py first.")
 
-        self.pre = joblib.load(MODELS_DIR / "preprocess.joblib")
+        self.pre = json.loads((BUNDLE_DIR / "preprocess.json").read_text())
         self.regions = self.pre["regions"]
         self.top_publishers = self.pre["top_publishers"]
-        self.metrics = json.loads((MODELS_DIR / "metrics.json").read_text())
+        self.metrics = json.loads((BUNDLE_DIR / "metrics.json").read_text())
+        self.nn_config = json.loads((BUNDLE_DIR / "nn_config.json").read_text())
+        self._ohe_index = [{c: i for i, c in enumerate(cats)} for cats in self.pre["ohe_categories"]]
 
-        self.lr_multi = joblib.load(MODELS_DIR / "lr_multi.joblib")
-        self.lr_single = joblib.load(MODELS_DIR / "lr_single.joblib")
-        self.lr_global = joblib.load(MODELS_DIR / "lr_global.joblib")
-        self.dt = joblib.load(MODELS_DIR / "decision_tree.joblib")
-        self.rf = joblib.load(MODELS_DIR / "random_forest.joblib")
-        self.dt_tuned = joblib.load(MODELS_DIR / "decision_tree_tuned.joblib")
-        self.rf_tuned = joblib.load(MODELS_DIR / "random_forest_tuned.joblib")
-        for forest in (self.rf, self.rf_tuned):
-            forest.n_jobs = 1  # small batches: avoid thread start-up cost
+        with np.load(BUNDLE_DIR / "models.npz") as z:
+            self.lr = {k: (z[f"{k}_W"], z[f"{k}_b"]) for k in ("lr_multi", "lr_single", "lr_global")}
+            self.trees = {k: Forest(z, k) for k in TREE_KEYS}
+            self.nn_mean, self.nn_scale = z["nn_scaler_mean"], z["nn_scaler_scale"]
+            self.nets = {k: MLP(z, k, self.nn_config[k]["n_layers"]) for k in NN_KEYS}
 
         # show the tuned settings in the model descriptions
         for key, tuning in self.metrics.get("tree_tuning", {}).items():
@@ -93,17 +121,7 @@ class Predictor:
             info = MODEL_INFO[f"{key}_tuned"]
             info["desc"] = info["desc"].split(" Best:")[0] + f" Best: {params} (CV R² {tuning['cv_r2']:.3f})."
 
-        self.nn_scaler = joblib.load(MODELS_DIR / "nn_scaler.joblib")
-        cfg = json.loads((MODELS_DIR / "nn_config.json").read_text())
-        self.nn_config = cfg
-        self.nets = {}
-        for key in ("nn_baseline", "nn_tuned"):
-            net = SalesMLP(cfg["input_dim"], cfg[key]["hidden_layers"], cfg["output_dim"], cfg[key]["dropout"])
-            net.load_state_dict(torch.load(MODELS_DIR / f"{key}.pt", map_location="cpu"))
-            net.eval()
-            self.nets[key] = net
-
-        self.games = pd.read_csv(DATA_DIR / "vgsales_processed.csv", index_col="Id")
+        self.games = pd.read_csv(BUNDLE_DIR / "vgsales_processed.csv", index_col="Id")
         self.games["name_lower"] = self.games["Name"].str.lower()
 
     # ------------------------------------------------------------------ features
@@ -111,32 +129,34 @@ class Predictor:
         return publisher if publisher in self.top_publishers else "Other"
 
     def build_features(self, rows):
-        """rows: DataFrame with Year, Platform, Genre, Publisher -> (n, 60) feature matrix."""
-        cat = pd.DataFrame({
-            "Platform": rows["Platform"].to_numpy(),
-            "Genre": rows["Genre"].to_numpy(),
-            "Publisher_Top": [self.publisher_group(p) for p in rows["Publisher"]],
-        })
-        ohe = self.pre["ohe"].transform(cat)
+        """rows: DataFrame with Year, Platform, Genre, Publisher -> (n, 60) feature matrix.
+
+        Column order = Year, then the one-hot columns of Platform, Genre and Publisher_Top
+        (same order as the original OneHotEncoder; unknown categories -> all zeros).
+        """
+        columns = [rows["Platform"].to_numpy(), rows["Genre"].to_numpy(),
+                   [self.publisher_group(p) for p in rows["Publisher"]]]
+        blocks = []
+        for values, index in zip(columns, self._ohe_index):
+            block = np.zeros((len(rows), len(index)))
+            for r, v in enumerate(values):
+                if v in index:
+                    block[r, index[v]] = 1.0
+            blocks.append(block)
         year = rows["Year"].to_numpy(dtype=float).reshape(-1, 1)
-        return np.hstack([year, ohe])
+        return np.hstack([year] + blocks)
 
     # ------------------------------------------------------------------ predict
     def predict_log(self, X):
         """Raw model outputs in log1p space: {model_key: (n, 4)}, plus the reference (n,)."""
-        out = {
-            "lr_multi": self.lr_multi.predict(X),
-            "lr_single": np.column_stack([self.lr_single[r].predict(X) for r in self.regions]),
-            "dt": self.dt.predict(X),
-            "dt_tuned": self.dt_tuned.predict(X),
-            "rf": self.rf.predict(X),
-            "rf_tuned": self.rf_tuned.predict(X),
-        }
-        X_scaled = torch.tensor(self.nn_scaler.transform(X), dtype=torch.float32)
-        with torch.no_grad():
-            for key, net in self.nets.items():
-                out[key] = net(X_scaled).numpy()
-        ref = self.lr_global.predict(X)
+        out = {k: X @ self.lr[k][0].T + self.lr[k][1] for k in ("lr_multi", "lr_single")}
+        for k, forest in self.trees.items():
+            out[k] = forest.predict(X)
+        X_scaled = (X - self.nn_mean) / self.nn_scale
+        for k, net in self.nets.items():
+            out[k] = net.predict(X_scaled)
+        W, b = self.lr["lr_global"]
+        ref = X @ W + b[0]
         return out, ref
 
     def predict_rows(self, rows):

@@ -39,3 +39,6 @@ kaggle.json
 
 # NOTE: data/, models/ and web/static/plots/ are committed on purpose:
 # the web app needs them, so it runs right after cloning without re-running the notebook.
+
+# Vercel CLI
+.vercel/
