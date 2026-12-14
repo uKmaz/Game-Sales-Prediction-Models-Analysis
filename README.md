@@ -46,9 +46,16 @@ Open the notebook in VS Code / Jupyter with the **"Python (ML_Project .venv)"** 
 
 Section 12 of the notebook writes everything the web app needs to `models/`, `data/` and `web/static/plots/`.
 
-A full run takes about 6 minutes on a CPU. The neural-network grid search (section 10.7) is **skipped by default**
-(`RUN_GRID_SEARCH = False`): it uses the results of our earlier full run (Google Colab) and trains only the best
-combination again. Set `RUN_GRID_SEARCH = True` to try all 16 combinations (about 20 extra minutes).
+A full run takes about 10 minutes on a CPU. Two slow steps are skipped by default:
+
+| Flag | Section | Default behaviour | Set to `True` to… |
+|------|---------|-------------------|-------------------|
+| `RUN_GRID_SEARCH` | 10.7 | uses the results of our earlier full grid search (Google Colab) and trains only the best combination | try all 16 neural-network combinations (~20 extra minutes) |
+| `RUN_NN_CV` | 11.2 | loads the neural networks' 5-fold CV results from `models/cv_nn.json` | recompute them (~15 extra minutes) |
+
+The models included: Linear Regression (multivariate and per-region), Decision Tree and Random Forest (each default and
+tuned with `GridSearchCV`, 5-fold CV), and two neural networks (baseline and grid-search tuned). Section 11 compares them on the
+test set, with 5-fold cross-validation and with feature importance.
 
 ## 2. Start the web app
 
@@ -72,7 +79,7 @@ The same server serves two pages:
 | 1 · Overview | Dataset size, the pipeline, the formulas, and the best model for each metric |
 | 2 · Predict | Enter an input, or search / pick a random **real game**. Shows the prediction of **every model** next to the **actual** sales, and the step-by-step inverse transform for each model |
 | 3 · Multivariate vs Per-region | Multivariate LR vs 4 separate LRs (and a direct-Global reference model): metrics, size of the difference, live comparison |
-| 4 · Models | Sortable leaderboard, metric charts, model descriptions, neural network grid-search results |
+| 4 · Models | Sortable leaderboard, metric charts, model descriptions, 5-fold cross-validation table, neural network grid-search results |
 | 5 · Batch test | Runs all models on 10–250 random games (test / train set) and compares them with the real values |
 | 6 · Charts | Every chart from the notebook. Press a button to open it, or start a slideshow (← → Esc) |
 

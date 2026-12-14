@@ -19,7 +19,7 @@
     </svg>
     <div>
       <div class="brand-title">Game Sales Forecaster</div>
-      <div class="brand-sub">Powered by 6 machine-learning models</div>
+      <div class="brand-sub">Powered by <span class="n-models">8</span> machine-learning models</div>
     </div>
   </div>
   <a class="nav-link" href="/" title="Open the analysis dashboard used in the presentation">Analysis dashboard ↗</a>
@@ -33,7 +33,7 @@
   <section class="p-hero">
     <div class="eyebrow">Sales forecast</div>
     <h1>How many copies will your game sell?</h1>
-    <p class="lead">Enter four facts about the game. Six models trained on 16,598 real releases forecast its sales
+    <p class="lead">Enter four facts about the game. <span class="n-models">Eight</span> models trained on 16,598 real releases forecast its sales
       in <b>North America</b>, <b>Europe</b>, <b>Japan</b> and <b>other regions</b>, and add them up into a worldwide total.</p>
   </section>
 
@@ -95,7 +95,7 @@
 
   <section class="p-how">
     <div class="how-step"><div class="how-n">1</div><div><b>Your input</b><br><span class="muted">Year, platform, genre and publisher become 60 numeric features (one-hot encoding).</span></div></div>
-    <div class="how-step"><div class="how-n">2</div><div><b>Six models</b><br><span class="muted">Linear Regression, Decision Tree, Random Forest and two neural networks each predict the four regions.</span></div></div>
+    <div class="how-step"><div class="how-n">2</div><div><b><span class="n-models">8</span> models</b><br><span class="muted">Linear Regression, Decision Trees, Random Forests and two neural networks each predict the four regions.</span></div></div>
     <div class="how-step"><div class="how-n">3</div><div><b>Back to copies</b><br><span class="muted">Models work on a log scale; each output is converted with <span class="math">e<sup>ŷ</sup> − 1</span> and the regions are summed.</span></div></div>
   </section>
 </main>

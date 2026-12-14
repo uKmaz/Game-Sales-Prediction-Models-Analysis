@@ -74,10 +74,31 @@
       "global_r2": -0.12274247934359761,
       "global_r2_log": -0.08470896973295483
     },
+    "dt_tuned": {
+      "label": "Decision Tree (tuned)",
+      "mse_log": 0.035130651613121594,
+      "r2_log": 0.19952254428302063,
+      "region_r2_log": {
+        "NA": 0.19978869563669832,
+        "EU": 0.1400242920096577,
+        "JP": 0.3451583011505658,
+        "Other": 0.1131188883351959
+      },
+      "region_mae": {
+        "NA": 0.25482573233377886,
+        "EU": 0.16418923094968213,
+        "JP": 0.07584837334959398,
+        "Other": 0.052907902938276276
+      },
+      "global_mae": 0.4990441095107096,
+      "global_rmse": 1.9703895877105395,
+      "global_r2": 0.07591078775314475,
+      "global_r2_log": 0.20415377001362012
+    },
     "rf": {
       "label": "Random Forest",
       "mse_log": 0.03854601489536572,
-      "r2_log": 0.11783350226876146,
+      "r2_log": 0.11783350226876149,
       "region_r2_log": {
         "NA": 0.12328660389813084,
         "EU": 0.040970388503784094,
@@ -88,12 +109,33 @@
         "NA": 0.2638149408797246,
         "EU": 0.16880173770079016,
         "JP": 0.07389176743480041,
-        "Other": 0.05453845772670842
+        "Other": 0.054538457726708414
       },
       "global_mae": 0.5167579264053282,
       "global_rmse": 2.003582209288033,
       "global_r2": 0.044514664313983654,
       "global_r2_log": 0.11794865219105566
+    },
+    "rf_tuned": {
+      "label": "Random Forest (tuned)",
+      "mse_log": 0.03297356943010569,
+      "r2_log": 0.2470838273820722,
+      "region_r2_log": {
+        "NA": 0.25215866230890494,
+        "EU": 0.18074647017521617,
+        "JP": 0.4065636766802204,
+        "Other": 0.14886650036398685
+      },
+      "region_mae": {
+        "NA": 0.24837174186587058,
+        "EU": 0.1600618904031832,
+        "JP": 0.07215593791006283,
+        "Other": 0.05094137751376992
+      },
+      "global_mae": 0.48530358125300954,
+      "global_rmse": 1.9656931683585717,
+      "global_r2": 0.08031066725184488,
+      "global_r2_log": 0.2576598491115335
     },
     "nn_baseline": {
       "label": "Neural Network (baseline MLP)",
@@ -142,7 +184,9 @@
     "lr_multi",
     "lr_single",
     "dt",
+    "dt_tuned",
     "rf",
+    "rf_tuned",
     "nn_baseline",
     "nn_tuned"
   ],
@@ -323,6 +367,269 @@
     "dropout": 0.1,
     "weight_decay": 0.0001
   },
+  "tree_tuning": {
+    "dt": {
+      "best_params": {
+        "max_depth": null,
+        "min_samples_leaf": 20
+      },
+      "cv_r2": 0.20180140246468872
+    },
+    "rf": {
+      "best_params": {
+        "max_depth": null,
+        "max_features": 0.33,
+        "min_samples_leaf": 5
+      },
+      "cv_r2": 0.25415571709865625
+    }
+  },
+  "cv": {
+    "lr_multi": [
+      {
+        "fold": 1,
+        "r2_log": 0.2210311675063251,
+        "global_r2_log": 0.22509455993078908,
+        "global_mae": 0.471446899398507
+      },
+      {
+        "fold": 2,
+        "r2_log": 0.21324726514964654,
+        "global_r2_log": 0.21061153078506645,
+        "global_mae": 0.4676324959084228
+      },
+      {
+        "fold": 3,
+        "r2_log": 0.2154674961065734,
+        "global_r2_log": 0.2121812543707282,
+        "global_mae": 0.4418898170411168
+      },
+      {
+        "fold": 4,
+        "r2_log": 0.21092490565807184,
+        "global_r2_log": 0.23465041872778847,
+        "global_mae": 0.4769037489217758
+      },
+      {
+        "fold": 5,
+        "r2_log": 0.21183601821749004,
+        "global_r2_log": 0.22224374119013968,
+        "global_mae": 0.4235919980520192
+      }
+    ],
+    "dt": [
+      {
+        "fold": 1,
+        "r2_log": -0.07342718447601548,
+        "global_r2_log": -0.07246002584614519,
+        "global_mae": 0.5402786116691257
+      },
+      {
+        "fold": 2,
+        "r2_log": -0.17782283707721258,
+        "global_r2_log": -0.149918421994365,
+        "global_mae": 0.5773642944488746
+      },
+      {
+        "fold": 3,
+        "r2_log": -0.21536236631341774,
+        "global_r2_log": -0.17573351625994982,
+        "global_mae": 0.5322844710680197
+      },
+      {
+        "fold": 4,
+        "r2_log": -0.058560529539586736,
+        "global_r2_log": -0.05666696267378035,
+        "global_mae": 0.5544307230995866
+      },
+      {
+        "fold": 5,
+        "r2_log": -0.21683277979375332,
+        "global_r2_log": -0.1824459930650375,
+        "global_mae": 0.5165473141142428
+      }
+    ],
+    "dt_tuned": [
+      {
+        "fold": 1,
+        "r2_log": 0.21944719419449524,
+        "global_r2_log": 0.23013950739482925,
+        "global_mae": 0.467702023104821
+      },
+      {
+        "fold": 2,
+        "r2_log": 0.22777051041456414,
+        "global_r2_log": 0.21598913649946228,
+        "global_mae": 0.4603250865851584
+      },
+      {
+        "fold": 3,
+        "r2_log": 0.20714752379185414,
+        "global_r2_log": 0.20130745869289257,
+        "global_mae": 0.44138032621129386
+      },
+      {
+        "fold": 4,
+        "r2_log": 0.18196500757391887,
+        "global_r2_log": 0.19686599205436184,
+        "global_mae": 0.4810101887469166
+      },
+      {
+        "fold": 5,
+        "r2_log": 0.1726767763486111,
+        "global_r2_log": 0.18515883238218733,
+        "global_mae": 0.4308682013797163
+      }
+    ],
+    "rf": [
+      {
+        "fold": 1,
+        "r2_log": 0.1541609028708939,
+        "global_r2_log": 0.15845200437508244,
+        "global_mae": 0.47784754425534637
+      },
+      {
+        "fold": 2,
+        "r2_log": 0.10476863270235237,
+        "global_r2_log": 0.09050383093361125,
+        "global_mae": 0.4977834793536826
+      },
+      {
+        "fold": 3,
+        "r2_log": 0.0884640854292135,
+        "global_r2_log": 0.09601971721852409,
+        "global_mae": 0.458360686700444
+      },
+      {
+        "fold": 4,
+        "r2_log": 0.1447859348283485,
+        "global_r2_log": 0.15116264513190147,
+        "global_mae": 0.4884789402464514
+      },
+      {
+        "fold": 5,
+        "r2_log": 0.04163778943736629,
+        "global_r2_log": 0.050607995765747926,
+        "global_mae": 0.4577545097238567
+      }
+    ],
+    "rf_tuned": [
+      {
+        "fold": 1,
+        "r2_log": 0.2698100702515769,
+        "global_r2_log": 0.28152023068702225,
+        "global_mae": 0.4523128667944811
+      },
+      {
+        "fold": 2,
+        "r2_log": 0.2554399197431861,
+        "global_r2_log": 0.2527228765299562,
+        "global_mae": 0.45359588975452025
+      },
+      {
+        "fold": 3,
+        "r2_log": 0.266927550887533,
+        "global_r2_log": 0.26700437590669457,
+        "global_mae": 0.42496569972077175
+      },
+      {
+        "fold": 4,
+        "r2_log": 0.2539974819833388,
+        "global_r2_log": 0.2817869654724814,
+        "global_mae": 0.46020488202013043
+      },
+      {
+        "fold": 5,
+        "r2_log": 0.22460356262764658,
+        "global_r2_log": 0.23677744670042977,
+        "global_mae": 0.4157544786126755
+      }
+    ],
+    "nn_baseline": [
+      {
+        "fold": 1,
+        "r2_log": 0.20387281477451324,
+        "global_r2_log": 0.23109304904937744,
+        "global_mae": 0.47400233149528503
+      },
+      {
+        "fold": 2,
+        "r2_log": 0.17597347497940063,
+        "global_r2_log": 0.21380287408828735,
+        "global_mae": 0.4519321620464325
+      },
+      {
+        "fold": 3,
+        "r2_log": 0.1711229383945465,
+        "global_r2_log": 0.21507000923156738,
+        "global_mae": 0.413967490196228
+      },
+      {
+        "fold": 4,
+        "r2_log": 0.1905170977115631,
+        "global_r2_log": 0.24226444959640503,
+        "global_mae": 0.47867605090141296
+      },
+      {
+        "fold": 5,
+        "r2_log": 0.1603287011384964,
+        "global_r2_log": 0.19571149349212646,
+        "global_mae": 0.4301995635032654
+      }
+    ],
+    "nn_tuned": [
+      {
+        "fold": 1,
+        "r2_log": 0.26781773567199707,
+        "global_r2_log": 0.2785383462905884,
+        "global_mae": 0.4539005756378174
+      },
+      {
+        "fold": 2,
+        "r2_log": 0.23695284128189087,
+        "global_r2_log": 0.24483942985534668,
+        "global_mae": 0.4443630576133728
+      },
+      {
+        "fold": 3,
+        "r2_log": 0.25766077637672424,
+        "global_r2_log": 0.23935872316360474,
+        "global_mae": 0.4373869299888611
+      },
+      {
+        "fold": 4,
+        "r2_log": 0.2673393487930298,
+        "global_r2_log": 0.29381370544433594,
+        "global_mae": 0.4579916298389435
+      },
+      {
+        "fold": 5,
+        "r2_log": 0.16146868467330933,
+        "global_r2_log": 0.15704429149627686,
+        "global_mae": 0.45656058192253113
+      }
+    ]
+  },
+  "feature_importance": {
+    "lr_multi": {
+      "Year": 0.029381819005528914,
+      "Platform": 0.1313753018544723,
+      "Genre": 0.0249728290580853,
+      "Publisher": 0.2022729624794239
+    },
+    "rf_tuned": {
+      "Year": 0.046266790679917166,
+      "Platform": 0.09268582002243113,
+      "Genre": 0.07883191340711197,
+      "Publisher": 0.26989787359188666
+    },
+    "nn_tuned": {
+      "Year": 0.08461481630802155,
+      "Platform": 0.20237356424331665,
+      "Genre": 0.10664133429527282,
+      "Publisher": 0.3075646489858627
+    }
+  },
   "dataset": {
     "n_games": 16598,
     "n_train": 13278,
@@ -414,6 +721,11 @@
       "section": "Models"
     },
     {
+      "name": "dt_tuning",
+      "title": "Decision Tree tuning: CV R\u00b2 per max_depth / min_samples_leaf",
+      "section": "Models"
+    },
+    {
       "name": "nn_training_loss",
       "title": "Neural network (baseline): training loss curve",
       "section": "Models"
@@ -436,6 +748,26 @@
     {
       "name": "predicted_vs_actual",
       "title": "Predicted vs actual Global sales (test set, every model)",
+      "section": "Model comparison"
+    },
+    {
+      "name": "cross_validation",
+      "title": "5-fold cross-validation: mean \u00b1 std R\u00b2 per model",
+      "section": "Model comparison"
+    },
+    {
+      "name": "feature_group_importance",
+      "title": "Feature importance: permutation importance per feature group",
+      "section": "Model comparison"
+    },
+    {
+      "name": "lr_coefficients",
+      "title": "Linear Regression coefficients: genre and publisher effect per region",
+      "section": "Model comparison"
+    },
+    {
+      "name": "rf_feature_importance",
+      "title": "Tuned Random Forest: 15 most important features",
       "section": "Model comparison"
     }
   ]

@@ -25,11 +25,13 @@ const EXAMPLES = [
 const MODEL_NAMES = {
   nn_tuned: "Neural Network (tuned)", nn_baseline: "Neural Network (baseline)",
   lr_multi: "Linear Regression (multivariate)", lr_single: "Linear Regression (per-region ×4)",
-  rf: "Random Forest", dt: "Decision Tree",
+  rf: "Random Forest (default)", rf_tuned: "Random Forest (tuned)",
+  dt: "Decision Tree (default)", dt_tuned: "Decision Tree (tuned)",
 };
 const MODEL_SHORT = {
   nn_tuned: "NN (tuned)", nn_baseline: "NN (baseline)", lr_multi: "LR (multivariate)",
-  lr_single: "LR (per-region)", rf: "Random Forest", dt: "Decision Tree",
+  lr_single: "LR (per-region)", rf: "RF (default)", rf_tuned: "RF (tuned)",
+  dt: "DT (default)", dt_tuned: "DT (tuned)",
 };
 
 const state = { meta: null, ranked: [], last: null };
@@ -206,6 +208,7 @@ async function boot() {
   const m = state.meta, R = m.metrics.models;
   // our models, most accurate first (test-set R² of the worldwide forecast, log scale)
   state.ranked = Object.keys(m.models).sort((a, b) => R[b].global_r2_log - R[a].global_r2_log);
+  $$(".n-models").forEach((e) => (e.textContent = state.ranked.length));
 
   const yr = $("#year");
   yr.min = 1970; yr.max = 2035;

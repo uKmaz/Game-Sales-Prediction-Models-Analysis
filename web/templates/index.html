@@ -44,7 +44,7 @@
   <section class="view active" id="view-overview">
     <div class="hero">
       <div class="hero-text">
-        <div class="eyebrow">Regression · 16,598 games · 6 models</div>
+        <div class="eyebrow">Regression · 16,598 games · <span id="nModels">8</span> models</div>
         <h1>How many copies will a game sell?</h1>
         <p class="lead">Give the release <b>year</b>, <b>platform</b>, <b>genre</b> and <b>publisher</b>.
           Every model predicts the sales in <b>North America, Europe, Japan</b> and <b>Other</b> regions.
@@ -74,7 +74,7 @@
       <div class="pipe-step">
         <div class="pipe-num">3</div>
         <div class="pipe-title">Models</div>
-        <div class="pipe-body">LR (multi / per-region) · Decision Tree · Random Forest · MLP ×2</div>
+        <div class="pipe-body">LR (multi / per-region) · Decision Tree ×2 · Random Forest ×2 · MLP ×2</div>
       </div>
       <div class="pipe-arrow"></div>
       <div class="pipe-step">
@@ -244,6 +244,16 @@
         <h3>The models</h3>
         <div id="modelCards" class="model-cards"></div>
       </div>
+    </div>
+
+    <div class="card" id="cvCard">
+      <div class="card-head">
+        <div>
+          <h3>5-fold cross-validation</h3>
+          <div class="muted small" id="cvSubtitle"></div>
+        </div>
+      </div>
+      <div class="table-wrap"><table class="data" id="cvTable"></table></div>
     </div>
 
     <div class="card">

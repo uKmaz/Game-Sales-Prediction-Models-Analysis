@@ -455,8 +455,8 @@ function renderPrediction() {
   const hl = g
     ? [["Actual Global sales", fmtM(g.actual.global), fmtCopies(g.actual.global)],
        ["Closest model" + (best.length > 1 ? "s" : ""), best.map((k) => label(k).short).join(" = "), `${fmtM(P[best[0]].global)} · error ${fmtSigned(P[best[0]].global - g.actual.global)}`],
-       ["Prediction range (6 models)", `${fmtM(lo, false)} – ${fmtM(hi)}`, `mean ${fmtM(mean)}`]]
-    : [["Mean of the 6 models", fmtM(mean), fmtCopies(mean)],
+       [`Prediction range (${keys.length} models)`, `${fmtM(lo, false)} – ${fmtM(hi)}`, `mean ${fmtM(mean)}`]]
+    : [[`Mean of the ${keys.length} models`, fmtM(mean), fmtCopies(mean)],
        ["Prediction range", `${fmtM(lo, false)} – ${fmtM(hi)}`, `${label(keys[globals.indexOf(lo)]).short} → ${label(keys[globals.indexOf(hi)]).short}`],
        ["Direct Global LR (ref.)", fmtM(P[state.refKey].global), "single model trained on log(1+Global)"]];
   $("#headline").innerHTML = hl.map(([k, v, n]) => `<div class="hl"><div class="k">${k}</div><div class="v">${esc(v)}</div><div class="n">${esc(n)}</div></div>`).join("");
@@ -531,7 +531,9 @@ function renderFormula() {
     lr_multi: "One model gives all four log-space outputs at once: ŷ_log = X·B + b, with one coefficient column per region.",
     lr_single: "Each region comes from its own LinearRegression. The numbers match the multivariate model (see tab 3).",
     dt: "Each leaf predicts the mean log1p(sales) of the training games that fall into it.",
+    dt_tuned: "Same as the default tree, but its depth and leaf size were chosen with 5-fold cross-validation, so it does not memorize the training games.",
     rf: "Average of 100 trees in log space, then transformed back with e^ŷ − 1.",
+    rf_tuned: "Average of 100 trees whose depth, leaf size and features per split were chosen with 5-fold cross-validation.",
     nn_baseline: "The 60 inputs are first standardized with the training-set mean and std, x′ = (x − μ)/σ, then go through 60→128→64→4.",
     nn_tuned: `Inputs standardized x′ = (x − μ)/σ; architecture chosen by grid search: ${JSON.stringify(state.meta.nn_config.nn_tuned.hidden_layers)}, dropout ${state.meta.nn_config.nn_tuned.dropout}, lr ${state.meta.nn_config.nn_tuned.lr}.`,
     [state.refKey]: "Reference only: this model predicts log(1 + Global) directly, so there is no regional breakdown and no sum.",
@@ -677,6 +679,29 @@ function renderGridChart() {
   }));
 }
 
+function renderCv() {
+  const cv = state.meta.metrics.cv;
+  if (!cv) { $("#cvCard").classList.add("hidden"); return; }
+  const stat = (k, m) => {
+    const v = cv[k].map((r) => r[m]);
+    const mean = v.reduce((a, b) => a + b, 0) / v.length;
+    const std = Math.sqrt(v.reduce((a, b) => a + (b - mean) ** 2, 0) / v.length);
+    return { mean, std };
+  };
+  const keys = Object.keys(cv).sort((a, b) => stat(b, "r2_log").mean - stat(a, "r2_log").mean);
+  const best = { r2_log: stat(keys[0], "r2_log").mean,
+    global_r2_log: Math.max(...keys.map((k) => stat(k, "global_r2_log").mean)),
+    global_mae: Math.min(...keys.map((k) => stat(k, "global_mae").mean)) };
+  const cell = (k, m, d = 4) => {
+    const { mean, std } = stat(k, m);
+    return `<td class="${Math.abs(mean - best[m]) < 1e-12 ? "cell-best" : ""}">${fmtNum(mean, d)} <span class="muted">± ${fmtNum(std, d)}</span></td>`;
+  };
+  const name = (k) => (k === "lr_multi" ? "Linear Regression (multivariate = per-region)" : label(k).label);
+  $("#cvTable").innerHTML = `<thead><tr><th>Model</th><th>CV R² (log)</th><th>CV Global R² (log)</th><th>CV Global MAE (M)</th><th>Test R² (log)</th></tr></thead>
+    <tbody>${keys.map((k) => `<tr><td>${esc(name(k))}</td>${cell(k, "r2_log")}${cell(k, "global_r2_log")}${cell(k, "global_mae", 3)}<td>${fmtNum(state.meta.metrics.models[k].r2_log, 4)}</td></tr>`).join("")}</tbody>`;
+  $("#cvSubtitle").textContent = `${cv[keys[0]].length} folds on the training set · mean ± standard deviation over the folds · sorted by CV R²`;
+}
+
 /* ------------------------------------------------------------------ batch */
 async function runBatch() {
   state.batchLoaded = true;
@@ -763,6 +788,7 @@ async function boot() {
   state.modelKeys = Object.keys(state.meta.models);
   state.refKey = state.meta.reference.key;
 
+  $("#nModels").textContent = state.modelKeys.length;
   renderOverview();
   initInputs();
   initSearch();
@@ -773,6 +799,7 @@ async function boot() {
   renderMetricChart();
   renderModelCards();
   renderGridChart();
+  renderCv();
   renderGallery();
   $("#batchRun").addEventListener("click", runBatch);
 

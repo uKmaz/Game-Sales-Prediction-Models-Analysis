@@ -23,10 +23,15 @@ MODEL_INFO = {
                  "desc": "One LinearRegression with 4 outputs (NA, EU, JP, Other)."},
     "lr_single": {"label": "Linear Regression · per-region ×4", "short": "LR per-region ×4",
                   "desc": "Four separate single-output LinearRegression models, one per region."},
-    "dt": {"label": "Decision Tree", "short": "Decision Tree",
-           "desc": "DecisionTreeRegressor (multi-output, fully grown)."},
-    "rf": {"label": "Random Forest", "short": "Random Forest",
-           "desc": "RandomForestRegressor, 100 trees (multi-output)."},
+    "dt": {"label": "Decision Tree · default", "short": "DT default",
+           "desc": "DecisionTreeRegressor with default settings (multi-output, fully grown)."},
+    "dt_tuned": {"label": "Decision Tree · tuned", "short": "DT tuned",
+                 "desc": "DecisionTreeRegressor tuned with GridSearchCV (5-fold CV): max_depth, min_samples_leaf."},
+    "rf": {"label": "Random Forest · default", "short": "RF default",
+           "desc": "RandomForestRegressor, 100 trees, default settings (multi-output)."},
+    "rf_tuned": {"label": "Random Forest · tuned", "short": "RF tuned",
+                 "desc": "RandomForestRegressor, 100 trees, tuned with GridSearchCV (5-fold CV): "
+                         "max_depth, min_samples_leaf, max_features."},
     "nn_baseline": {"label": "Neural Network · baseline MLP", "short": "MLP baseline",
                     "desc": "MLP 60→128→64→4, dropout 0.2, Adam lr=0.005, 100 epochs."},
     "nn_tuned": {"label": "Neural Network · tuned MLP", "short": "MLP tuned",
@@ -77,7 +82,16 @@ class Predictor:
         self.lr_global = joblib.load(MODELS_DIR / "lr_global.joblib")
         self.dt = joblib.load(MODELS_DIR / "decision_tree.joblib")
         self.rf = joblib.load(MODELS_DIR / "random_forest.joblib")
-        self.rf.n_jobs = 1  # small batches: avoid thread start-up cost
+        self.dt_tuned = joblib.load(MODELS_DIR / "decision_tree_tuned.joblib")
+        self.rf_tuned = joblib.load(MODELS_DIR / "random_forest_tuned.joblib")
+        for forest in (self.rf, self.rf_tuned):
+            forest.n_jobs = 1  # small batches: avoid thread start-up cost
+
+        # show the tuned settings in the model descriptions
+        for key, tuning in self.metrics.get("tree_tuning", {}).items():
+            params = ", ".join(f"{k}={v}" for k, v in tuning["best_params"].items())
+            info = MODEL_INFO[f"{key}_tuned"]
+            info["desc"] = info["desc"].split(" Best:")[0] + f" Best: {params} (CV R² {tuning['cv_r2']:.3f})."
 
         self.nn_scaler = joblib.load(MODELS_DIR / "nn_scaler.joblib")
         cfg = json.loads((MODELS_DIR / "nn_config.json").read_text())
@@ -114,7 +128,9 @@ class Predictor:
             "lr_multi": self.lr_multi.predict(X),
             "lr_single": np.column_stack([self.lr_single[r].predict(X) for r in self.regions]),
             "dt": self.dt.predict(X),
+            "dt_tuned": self.dt_tuned.predict(X),
             "rf": self.rf.predict(X),
+            "rf_tuned": self.rf_tuned.predict(X),
         }
         X_scaled = torch.tensor(self.nn_scaler.transform(X), dtype=torch.float32)
         with torch.no_grad():
