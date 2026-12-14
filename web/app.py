@@ -192,3 +192,5 @@ if __name__ == "__main__":
         page = "/product" if "--product" in sys.argv else "/"
         threading.Timer(1.0, lambda: webbrowser.open(url + page)).start()
     app.run(host="127.0.0.1", port=5000, debug=False)
+
+# 
