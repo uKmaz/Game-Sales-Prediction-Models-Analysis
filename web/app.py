@@ -2,6 +2,9 @@
 
 Run:  python web/app.py   ->   http://127.0.0.1:5000
 """
+import re
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 from flask import Flask, jsonify, render_template, request
@@ -87,6 +90,58 @@ def random_game():
     split = request.args.get("split", "test")
     game_id = predictor.sample_ids(1, split=split)[0]
     return jsonify(predictor.game_record(game_id))
+
+
+POSTER_DIR = Path(__file__).resolve().parent / "static" / "posters"
+POSTER_EXTS = (".jpg", ".jpeg", ".png", ".webp", ".gif")
+
+
+def slugify(name):
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def poster_url(game):
+    """Optional real cover image: static/posters/<id>.<ext> or <name-slug>.<ext>.
+
+    Without a file the page draws a generated retro box art instead.
+    """
+    if not POSTER_DIR.is_dir():
+        return None
+    files = {p.stem.lower(): p.name for p in POSTER_DIR.iterdir() if p.suffix.lower() in POSTER_EXTS}
+    for stem in (str(game["id"]), slugify(game["name"])):
+        if stem in files:
+            return f"/static/posters/{files[stem]}"
+    return None
+
+
+@app.get("/api/library")
+def library():
+    """Real games with their actual sales and the forecast of every model."""
+    mode = request.args.get("mode", "top")
+    try:
+        n = max(1, min(int(request.args.get("n", 24)), 60))
+    except ValueError:
+        return bad_request("n must be a number")
+    if mode == "top":
+        ids = predictor.games.sort_values("Rank").index[:n].tolist()
+    elif mode == "random":
+        split = request.args.get("split", "test")
+        if split not in ("test", "train", "all"):
+            return bad_request("split must be test, train or all")
+        ids = predictor.sample_ids(n, split=split)
+    elif mode == "search":
+        ids = [g["id"] for g in predictor.search(request.args.get("q", ""), limit=n)]
+    else:
+        return bad_request("mode must be top, random or search")
+
+    games = [predictor.game_record(i) for i in ids]
+    if games:
+        rows = pd.DataFrame([{"Year": g["year"], "Platform": g["platform"], "Genre": g["genre"],
+                              "Publisher": g["publisher"]} for g in games])
+        for g, p in zip(games, predictor.predict_rows(rows)):
+            g["predictions"] = {k: p[k] for k in MODEL_INFO}
+            g["poster"] = poster_url(g)
+    return jsonify({"mode": mode, "games": games})
 
 
 @app.get("/api/batch")

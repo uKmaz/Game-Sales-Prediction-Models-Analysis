@@ -69,7 +69,7 @@ The same server serves two pages:
 
 | Page | URL | What it is for |
 |------|-----|----------------|
-| **Product** | <http://127.0.0.1:5000/product> | Enter year, platform, genre and publisher → worldwide forecast with a regional breakdown, plus a bar chart with every model's forecast, **ranked from the most accurate model to the least accurate** (test-set Global R², log scale). `/product#demo` opens with a forecast already shown. |
+| **Product** | <http://127.0.0.1:5000/product> | Retro late-90s style page. **Forecast-O-Matic**: enter year, platform, genre and publisher (optional title for the box art) → worldwide forecast with a regional breakdown and every model's forecast, **ranked from the most accurate model to the least accurate** (test-set Global R², log scale). **Game Library**: real games (best sellers, random test games, search) with generated box art, real sales vs forecast; click a box for its data sheet with every model per region. Real covers are optional: put `<id>.jpg` or `<name-slug>.jpg` (e.g. `wii-sports.jpg`) in `web/static/posters/`. `/product#demo` opens with a forecast already shown. |
 | **Analysis dashboard** | <http://127.0.0.1:5000/> | The presentation tool described below |
 
 ### Analysis dashboard

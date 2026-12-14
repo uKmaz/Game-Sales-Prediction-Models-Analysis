@@ -1,107 +1,224 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Game Sales Forecaster</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='16' width='6' height='13' rx='2' fill='%23338ced'/><rect x='13' y='9' width='6' height='20' rx='2' fill='%23e76624'/><rect x='23' y='3' width='6' height='26' rx='2' fill='%2300a888'/></svg>">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <title>Game Sales Forecaster 2000</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'><rect width='8' height='8' fill='%23000080'/><rect x='1' y='4' width='1' height='3' fill='%2333ccff'/><rect x='3' y='2' width='1' height='5' fill='%23ff6633'/><rect x='5' y='1' width='1' height='6' fill='%23ffcc00'/></svg>">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/product.css') }}">
-  <script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "dark";</script>
 </head>
-<body class="product">
-<header class="topbar">
-  <div class="brand">
-    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-      <rect x="3" y="16" width="6" height="13" rx="2" class="r-na"/>
-      <rect x="13" y="9" width="6" height="20" rx="2" class="r-eu"/>
-      <rect x="23" y="3" width="6" height="26" rx="2" class="r-jp"/>
-    </svg>
-    <div>
-      <div class="brand-title">Game Sales Forecaster</div>
-      <div class="brand-sub">Powered by <span class="n-models">8</span> machine-learning models</div>
+<body>
+<div id="page">
+
+  <!-- ============================================================ banner -->
+  <header class="banner">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="0" y="0" width="16" height="16" fill="#000080"/>
+        <rect x="2" y="9" width="3" height="5" fill="#33ccff"/>
+        <rect x="6" y="5" width="3" height="9" fill="#ff6633"/>
+        <rect x="10" y="2" width="3" height="12" fill="#ffcc00"/>
+        <rect x="1" y="14" width="14" height="1" fill="#fff"/>
+      </svg>
     </div>
-  </div>
-  <a class="nav-link" href="/" title="Open the analysis dashboard used in the presentation">Analysis dashboard ↗</a>
-  <button class="icon-btn" id="themeToggle" title="Toggle light / dark theme" aria-label="Toggle theme">
-    <svg viewBox="0 0 24 24" class="i-sun"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
-    <svg viewBox="0 0 24 24" class="i-moon"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
-  </button>
-</header>
-
-<main class="p-main">
-  <section class="p-hero">
-    <div class="eyebrow">Sales forecast</div>
-    <h1>How many copies will your game sell?</h1>
-    <p class="lead">Enter four facts about the game. <span class="n-models">Eight</span> models trained on 16,598 real releases forecast its sales
-      in <b>North America</b>, <b>Europe</b>, <b>Japan</b> and <b>other regions</b>, and add them up into a worldwide total.</p>
-  </section>
-
-  <form class="p-form card" id="form" autocomplete="off">
-    <label class="p-field">
-      <span>Release year</span>
-      <input type="number" id="year" required>
-    </label>
-    <label class="p-field">
-      <span>Platform</span>
-      <select id="platform" required></select>
-    </label>
-    <label class="p-field">
-      <span>Genre</span>
-      <select id="genre" required></select>
-    </label>
-    <label class="p-field wide">
-      <span>Publisher</span>
-      <input id="publisher" list="publisherList" placeholder="e.g. Nintendo, Ubisoft…">
-      <datalist id="publisherList"></datalist>
-    </label>
-    <button class="btn primary p-submit" type="submit" id="submit">
-      <span class="lbl">Forecast sales</span><span class="spinner" aria-hidden="true"></span>
-    </button>
-    <div class="p-form-foot">
-      <span class="hint" id="publisherHint"></span>
-      <span class="examples"><span class="muted small">Try:</span> <span id="examples"></span></span>
+    <div class="banner-text">
+      <h1 class="wordart">Game Sales Forecaster <span class="yr">2000</span></h1>
+      <div class="tagline">~*~ The #1 place on the Information Superhighway to predict video game sales ~*~</div>
     </div>
-  </form>
+    <div class="counter-box">
+      <div class="counter-label">GAMES IN DATABASE</div>
+      <div class="odometer" id="odometer">000000</div>
+      <div class="counter-label">trained on <b id="nTrain">13,278</b></div>
+    </div>
+  </header>
 
-  <section class="p-results hidden" id="results" aria-live="polite">
-    <div class="p-grid">
-      <div class="card p-forecast">
-        <div class="p-label">Worldwide forecast</div>
-        <div class="p-big" id="bigValue"></div>
-        <div class="p-copies" id="bigCopies"></div>
-        <div class="p-by" id="bigBy"></div>
+  <div class="marquee" aria-hidden="true"><div class="marquee-inner">
+    <span>&#9733; WELCOME TO THE FORECASTER &#9733;</span>
+    <span><b class="blink">NEW!</b> <span class="n-models">8</span> machine-learning models under one roof</span>
+    <span>&#9733; Tuned Random Forest now online &#9733;</span>
+    <span>Click any game box in the <u>Game Library</u> to see what our models would have predicted</span>
+    <span>&#9733; Sales in North America, Europe, Japan &amp; the rest of the world &#9733;</span>
+  </div></div>
 
-        <div class="p-label mt">By region</div>
-        <div class="segbar" id="segbar" role="img"></div>
-        <div class="seg-legend" id="segLegend"></div>
-
-        <div class="p-meta" id="inputSummary"></div>
+  <div class="cols">
+    <!-- ========================================================== sidebar -->
+    <aside class="side">
+      <div class="side-box">
+        <div class="side-head">NAVIGATION</div>
+        <a class="nav-btn" href="#forecast">&raquo; Forecast-O-Matic</a>
+        <a class="nav-btn" href="#library">&raquo; Game Library <span class="new-badge">NEW</span></a>
+        <a class="nav-btn" href="#ranking">&raquo; Model Hall of Fame</a>
+        <a class="nav-btn" href="#how">&raquo; How it works</a>
+        <a class="nav-btn" href="/" title="The analysis dashboard used in the presentation">&raquo; Analysis dashboard</a>
       </div>
 
-      <div class="card p-models">
-        <div class="card-head">
-          <div>
-            <h3>Every model's forecast</h3>
-            <div class="muted small">Worldwide copies sold · ranked from our most accurate model to the least accurate · hover a bar for the regions</div>
-          </div>
-          <div class="p-range" id="rangeNote"></div>
+      <div class="side-box" id="ranking">
+        <div class="side-head">MODEL HALL OF FAME</div>
+        <ol class="top-models" id="topModels"></ol>
+        <div class="side-note">Ranked by test-set R&sup2; of the worldwide forecast (log scale) on <span id="nTest">3,320</span> unseen games.</div>
+      </div>
+
+      <div class="side-box">
+        <div class="side-head">DID YOU KNOW?</div>
+        <div class="fact" id="fact">Loading&hellip;</div>
+        <button class="btn95 small" type="button" id="nextFact">Next fact &raquo;</button>
+      </div>
+
+      <div class="side-box badges-side">
+        <span class="badge88 b-py"><b>PYTHON</b><i>powered</i></span>
+        <span class="badge88 b-sk"><b>scikit</b><i>learn inside</i></span>
+        <span class="badge88 b-pt"><b>PyTorch</b><i>neural nets</i></span>
+        <span class="badge88 b-fl"><b>FLASK</b><i>web server</i></span>
+      </div>
+    </aside>
+
+    <!-- ========================================================== content -->
+    <main class="content">
+
+      <!-- ===================================================== forecaster -->
+      <section class="win" id="forecast">
+        <div class="win-title">
+          <span class="win-icon" aria-hidden="true"></span>
+          <span>Forecast-O-Matic 2000.exe</span>
+          <span class="win-ctrls" aria-hidden="true"><i>_</i><i>&#9633;</i><i>&times;</i></span>
         </div>
-        <div id="modelChart" class="chart"></div>
-        <div class="p-foot muted small" id="footNote"></div>
-      </div>
+        <div class="win-menu" aria-hidden="true"><span><u>F</u>ile</span><span><u>E</u>dit</span><span><u>V</u>iew</span><span><u>M</u>odels</span><span><u>H</u>elp</span></div>
+        <div class="win-body">
+          <p class="intro">Type in four facts about a game and press <b>PREDICT!</b> All <span class="n-models">8</span> models
+            forecast its sales in every region and add them up into a worldwide total.</p>
+
+          <form id="form" class="form95" autocomplete="off">
+            <fieldset>
+              <legend>Your game</legend>
+              <div class="frow">
+                <label for="title">Title <span class="opt">(optional, only for the box art)</span></label>
+                <input id="title" maxlength="60" placeholder="My Awesome Game">
+              </div>
+              <div class="fgrid">
+                <div class="frow">
+                  <label for="year">Release year</label>
+                  <input type="number" id="year" required>
+                </div>
+                <div class="frow">
+                  <label for="platform">Platform</label>
+                  <select id="platform" required></select>
+                </div>
+                <div class="frow">
+                  <label for="genre">Genre</label>
+                  <select id="genre" required></select>
+                </div>
+                <div class="frow">
+                  <label for="publisher">Publisher</label>
+                  <input id="publisher" list="publisherList" placeholder="e.g. Nintendo">
+                  <datalist id="publisherList"></datalist>
+                </div>
+              </div>
+              <div class="hint" id="publisherHint"></div>
+            </fieldset>
+            <div class="form-actions">
+              <button class="btn95 big" type="submit" id="submit">&#9654; PREDICT!</button>
+              <span class="try" title="Real games from the test set: the models never saw them during training">Try a real test game:</span>
+              <span id="examples"></span>
+            </div>
+          </form>
+
+          <div id="results" class="hidden" aria-live="polite">
+            <div class="res-top">
+              <div class="res-poster" id="myPoster"></div>
+              <div class="res-main">
+                <div class="lcd-wrap">
+                  <div class="lcd-label">WORLDWIDE FORECAST</div>
+                  <div class="lcd" id="lcd">0.00M</div>
+                  <div class="lcd-sub" id="lcdSub"></div>
+                </div>
+                <div class="real-box hidden" id="realBox"></div>
+                <table class="tbl95 regions" id="regionTable"></table>
+                <div class="by" id="byLine"></div>
+              </div>
+            </div>
+            <fieldset class="group">
+              <legend>Every model's worldwide forecast &middot; most accurate model first</legend>
+              <table class="bars" id="modelBars"></table>
+              <p class="small muted" id="barsNote"></p>
+            </fieldset>
+          </div>
+        </div>
+        <div class="statusbar"><span id="status">Ready.</span><span><span class="n-models">8</span> models loaded</span></div>
+      </section>
+
+      <!-- ===================================================== library -->
+      <section class="panel" id="library">
+        <h2 class="rainbow">&#9733; GAME LIBRARY &#9733;</h2>
+        <p class="center">Real games from the dataset with their <b>real sales</b> and what our best model predicted.<br>
+          Click a box to open its full data sheet and the forecast of <i>every</i> model.</p>
+
+        <div class="lib-tools">
+          <div class="tabs">
+            <button class="btn95 tab active" type="button" data-mode="top">&#9813; Best sellers</button>
+            <button class="btn95 tab" type="button" data-mode="random">&#9858; Random test games</button>
+          </div>
+          <form class="lib-search" id="libSearch">
+            <input id="libQuery" placeholder="Search a game&hellip;" aria-label="Search a game">
+            <button class="btn95" type="submit">Search</button>
+          </form>
+        </div>
+        <div class="lib-note" id="libNote"></div>
+        <div class="shelf" id="shelf"></div>
+      </section>
+
+      <!-- ===================================================== how -->
+      <section class="panel" id="how">
+        <h2 class="rainbow">&#9733; HOW DOES IT WORK? &#9733;</h2>
+        <dl class="faq">
+          <dt>Q: What goes into the models?</dt>
+          <dd>A: Only four facts: <b>year</b>, <b>platform</b>, <b>genre</b> and <b>publisher</b>. They are turned into 60 numbers
+            (one-hot encoding). Publishers outside the 15 biggest count as &ldquo;Other&rdquo;.</dd>
+          <dt>Q: Which models are inside?</dt>
+          <dd>A: Linear Regression (multivariate, and one model per region), a Decision Tree and a Random Forest
+            (default, and tuned with 5-fold cross-validation) and two neural networks (a baseline MLP and a grid-search tuned MLP).</dd>
+          <dt>Q: How do you get copies out of a model?</dt>
+          <dd>A: The models learn on a log scale, <span class="mono">y = ln(1 + sales)</span>. Each output is converted back with
+            <span class="mono">sales = e<sup>y</sup> &minus; 1</span>, and the four regions are added up for the worldwide total.</dd>
+          <dt>Q: Why are the big hits predicted so low?</dt>
+          <dd>A: Hits come from things that are not in the data: marketing, reviews, franchise fame. The models only see
+            four facts, so they forecast what a <i>typical</i> game with those facts sells. They explain about a quarter of
+            the variation in sales (<span id="faqR2">R&sup2; &asymp; 0.26</span> on the log scale).</dd>
+          <dt>Q: What do TRAIN and TEST mean on the boxes?</dt>
+          <dd>A: <span class="stamp-inline test">TEST</span> games were hidden from the models during training, so they are a fair check.
+            <span class="stamp-inline train">TRAIN</span> games were used for learning.</dd>
+          <dt>Q: Are those the real box covers?</dt>
+          <dd>A: No, the box art is drawn by the page from the genre and platform. To show a real cover, put an image named after
+            the game (for example <span class="mono">wii-sports.jpg</span>) or its Id in <span class="mono">web/static/posters/</span>.</dd>
+        </dl>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============================================================ footer -->
+  <footer class="foot">
+    <div class="construction"><span>&#9888; THIS SITE IS ALWAYS UNDER CONSTRUCTION &#9888;</span></div>
+    <div class="foot-badges">
+      <span class="badge88 b-res"><b>800&times;600</b><i>best viewed at</i></span>
+      <span class="badge88 b-nf"><b>NO</b><i>frames used</i></span>
+      <span class="badge88 b-csv"><b>16,598</b><i>real games</i></span>
+      <span class="badge88 b-ml"><b>ML</b><i>CME4403</i></span>
     </div>
-  </section>
+    <p>CME4403 Machine Learning Project &middot; 2022510123 &amp; 2023510067 &middot; Data: Video Game Sales (Kaggle), games that sold over 100,000 copies</p>
+    <p><a href="#page">[Back to top]</a> &middot; <a href="#forecast">[Forecast-O-Matic]</a> &middot; <a href="#library">[Game Library]</a> &middot; <a href="/">[Analysis dashboard]</a></p>
+  </footer>
+</div>
 
-  <section class="p-how">
-    <div class="how-step"><div class="how-n">1</div><div><b>Your input</b><br><span class="muted">Year, platform, genre and publisher become 60 numeric features (one-hot encoding).</span></div></div>
-    <div class="how-step"><div class="how-n">2</div><div><b><span class="n-models">8</span> models</b><br><span class="muted">Linear Regression, Decision Trees, Random Forests and two neural networks each predict the four regions.</span></div></div>
-    <div class="how-step"><div class="how-n">3</div><div><b>Back to copies</b><br><span class="muted">Models work on a log scale; each output is converted with <span class="math">e<sup>ŷ</sup> − 1</span> and the regions are summed.</span></div></div>
-  </section>
-</main>
+<!-- ============================================================== game detail -->
+<dialog class="win dlg" id="detail">
+  <div class="win-title">
+    <span class="win-icon" aria-hidden="true"></span>
+    <span id="dlgTitle">Properties</span>
+    <span class="win-ctrls"><button type="button" class="x" id="dlgClose" aria-label="Close">&times;</button></span>
+  </div>
+  <div class="win-body" id="dlgBody"></div>
+</dialog>
 
-<div class="tooltip hidden" id="tooltip"></div>
-<div class="toast hidden" id="toast"></div>
+<div class="toast hidden" id="toast" role="alert"></div>
 <script src="{{ url_for('static', filename='js/product.js') }}"></script>
 </body>
 </html>
