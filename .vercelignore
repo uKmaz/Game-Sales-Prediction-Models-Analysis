@@ -1,0 +1,4 @@
+# not needed by the deployed site
+tools/
+.venv/
+**/__pycache__/
